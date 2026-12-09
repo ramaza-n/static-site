@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from block import markdown_to_html_node
 
@@ -22,7 +23,9 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     html_content = markdown_to_html_node(markdown_content).to_html()
     title = extract_title(markdown_content)
 
-    full_html = template.replace("{{ Title }}", title).replace("{{ Content }}", html_content)
+    full_html = template.replace("{{ Title }}", title).replace(
+        "{{ Content }}", html_content
+    )
 
     dest_dir_path = os.path.dirname(dest_path)
     if dest_dir_path != "":
@@ -30,3 +33,17 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
 
     with open(dest_path, "w", encoding="utf-8") as f:
         f.write(full_html)
+
+
+def generate_pages_recursive(
+    dir_path_content: str, template_path: str, dest_dir_path: str
+) -> None:
+    for filename in os.listdir(dir_path_content):
+        from_path = os.path.join(dir_path_content, filename)
+        dest_path = os.path.join(dest_dir_path, filename)
+        if os.path.isfile(from_path):
+            if from_path.endswith(".md"):
+                dest_html_path = str(Path(dest_path).with_suffix(".html"))
+                generate_page(from_path, template_path, dest_html_path)
+        else:
+            generate_pages_recursive(from_path, template_path, dest_path)
