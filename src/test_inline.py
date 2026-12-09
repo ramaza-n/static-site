@@ -6,6 +6,7 @@ from inline import (
     split_nodes_delimiter,
     split_nodes_image,
     split_nodes_link,
+    text_to_textnodes,
 )
 from textnode import TextNode, TextType
 
@@ -182,7 +183,9 @@ class TestInlineMarkdown(unittest.TestCase):
         new_nodes = split_nodes_image([node])
         self.assertListEqual(
             [
-                TextNode("only image", TextType.IMAGE, "https://www.example.com/only.png"),
+                TextNode(
+                    "only image", TextType.IMAGE, "https://www.example.com/only.png"
+                ),
             ],
             new_nodes,
         )
@@ -226,6 +229,48 @@ class TestInlineMarkdown(unittest.TestCase):
             ],
             after_links,
         )
+
+    def test_text_to_textnodes(self):
+        nodes = text_to_textnodes(
+            "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        )
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("text", TextType.BOLD),
+                TextNode(" with an ", TextType.TEXT),
+                TextNode("italic", TextType.ITALIC),
+                TextNode(" word and a ", TextType.TEXT),
+                TextNode("code block", TextType.CODE),
+                TextNode(" and an ", TextType.TEXT),
+                TextNode(
+                    "obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"
+                ),
+                TextNode(" and a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "https://boot.dev"),
+            ],
+            nodes,
+        )
+
+    def test_text_to_textnodes_plain_only(self):
+        nodes = text_to_textnodes("Just plain text with no markdown.")
+        self.assertListEqual(
+            [TextNode("Just plain text with no markdown.", TextType.TEXT)],
+            nodes,
+        )
+
+    def test_text_to_textnodes_adjacent_formatting(self):
+        nodes = text_to_textnodes("**Bold**_Italic_`Code`[Link](https://example.com)")
+        self.assertListEqual(
+            [
+                TextNode("Bold", TextType.BOLD),
+                TextNode("Italic", TextType.ITALIC),
+                TextNode("Code", TextType.CODE),
+                TextNode("Link", TextType.LINK, "https://example.com"),
+            ],
+            nodes,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
