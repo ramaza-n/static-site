@@ -1,7 +1,5 @@
 import re
 
-from typing_extensions import Text
-
 from textnode import TextNode, TextType
 
 
@@ -35,11 +33,12 @@ def split_nodes_delimiter(
 
 
 def extract_markdown_images(text: str) -> list[tuple[str, str]]:
-    matches = (re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text))
+    matches = re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
     return matches
 
+
 def extract_markdown_links(text: str) -> list[tuple[str, str]]:
-    matches = (re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text))
+    matches = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
     return matches
 
 
